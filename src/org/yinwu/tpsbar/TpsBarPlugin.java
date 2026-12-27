@@ -28,10 +28,16 @@ public class TpsBarPlugin extends JavaPlugin {
             return false;
         }
 
-        // 不带参数：玩家切换自己的 TPS 条（已在自身 region 线程上）；控制台则提示用法
+        if (args.length > 1) {
+            sender.sendMessage("§e用法: /tpsbar [玩家名]");
+            return true;
+        }
+
+        // 无参数时，仅玩家可以切换自己的 TPS 条。
         if (args.length == 0) {
             if (sender instanceof Player) {
-                return getServer().dispatchCommand(sender, TARGET_COMMAND);
+                forward(sender, TARGET_COMMAND);
+                return true;
             }
             sender.sendMessage("§e用法: /tpsbar <玩家名>");
             return true;
@@ -50,10 +56,31 @@ public class TpsBarPlugin extends JavaPlugin {
         }
 
         // Folia/Canvas：在目标玩家自己的 region 线程上转发，避免跨区域线程访问
-        final CommandSender from = sender;
-        target.getScheduler().run(this,
-                task -> getServer().dispatchCommand(from, TARGET_COMMAND + " " + target.getName()),
-                null);
+        final String name = target.getName();
+        Runnable offline = () -> reply(sender, "§c玩家已离线: " + name);
+        boolean queued = target.getScheduler().execute(this, () -> {
+            if (!target.isOnline()) {
+                offline.run();
+                return;
+            }
+            if (sender instanceof Player player && !player.isOnline()) return;
+            forward(sender, TARGET_COMMAND + " " + name);
+        }, offline, 1L);
+        if (!queued) offline.run();
         return true;
+    }
+
+    private void forward(CommandSender sender, String command) {
+        if (!getServer().dispatchCommand(sender, command)) {
+            reply(sender, "§c无法执行 /regionbar，请确认服务端支持此命令。");
+        }
+    }
+
+    private void reply(CommandSender sender, String text) {
+        if (sender instanceof Player player) {
+            player.getScheduler().execute(this, () -> player.sendMessage(text), null, 1L);
+        } else {
+            sender.sendMessage(text);
+        }
     }
 }
