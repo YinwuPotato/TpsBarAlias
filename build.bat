@@ -9,7 +9,8 @@ setlocal
 set SRC=%~dp0src
 set OUT=%~dp0build
 set JARNAME=TpsBarAlias-1.0.2.jar
-set VANROOT=%~dp0..\..
+set "VANROOT=%~dp0..\.."
+if defined YINWU_SERVER_ROOT set "VANROOT=%YINWU_SERVER_ROOT%\Van"
 
 for /f "delims=" %%i in ('powershell -NoProfile -Command "(Get-ChildItem '%VANROOT%\libraries' -Recurse -Filter 'canvas-api-*.jar' -ErrorAction SilentlyContinue | Sort-Object LastWriteTime -Descending | Select-Object -First 1).FullName"') do set API_JAR=%%i
 for /f "delims=" %%i in ('powershell -NoProfile -Command "(Get-ChildItem '%VANROOT%\versions' -Recurse -Filter 'canvas-*.jar' -ErrorAction SilentlyContinue | Sort-Object LastWriteTime -Descending | Select-Object -First 1).FullName"') do set SERVER_JAR=%%i
@@ -28,6 +29,8 @@ javac -encoding UTF-8 -cp "%API_JAR%;%SERVER_JAR%" -d "%OUT%\classes" "%SRC%\org
 if errorlevel 1 ( echo [错误] 编译失败 & pause & exit /b 1 )
 
 copy /y "%SRC%\plugin.yml" "%OUT%\classes\plugin.yml" >nul
+mkdir "%OUT%\classes\META-INF"
+copy /y "%~dp0LICENSE" "%OUT%\classes\META-INF\LICENSE" >nul || exit /b 1
 jar --create --file "%~dp0%JARNAME%" -C "%OUT%\classes" .
 if errorlevel 1 ( echo [错误] 打包失败 & pause & exit /b 1 )
 

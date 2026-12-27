@@ -1,5 +1,7 @@
 # TpsBarAlias
 
+[下载 1.0.2 版](https://github.com/YinwuPotato/TpsBarAlias/releases/latest)
+
 **把 `/tpsbar` 变成 Canvas 内置命令 `/regionbar tps_bar` 的别名。**
 
 Canvas（Folia 系服务端）自带一条按**区域（region）**统计的 TPS 条命令 `/regionbar tps_bar`，名字长、也不好记。
@@ -12,7 +14,7 @@ Canvas（Folia 系服务端）自带一条按**区域（region）**统计的 TPS
 ## 1. 为什么用"转发"而不是自己画 BossBar
 
 Canvas 的 `RegionizedTpsBar` 是**按区域**统计的 —— 自己实现一套 BossBar 拿不到同样的数据，
-还会和 Canvas 内置的那条条重复显示。所以本插件只是把命令**原样转发**过去：
+还会和 Canvas 内置的TPS 条重复显示。所以本插件只是把命令**原样转发**过去：
 
 ```java
 getServer().dispatchCommand(sender, "regionbar tps_bar");
@@ -40,31 +42,28 @@ Canvas 是区域化线程（Folia 系），玩家数据不能在别的区域的�
 | 命令 | 说明 | 权限 | 默认 |
 |---|---|---|---|
 | `/tpsbar` | 切换自己的区域 TPS 条（等价 `/regionbar tps_bar`） | `tpsbar.use` | 所有人 |
-| `/tpsbar <玩家>` | 切换指定玩家的 TPS 条 | `tpsbar.others` | OP |
+| `/tpsbar <玩家>` | 切换指定玩家的 TPS 条 | `tpsbar.use` 和 `tpsbar.others` | OP |
 
 > 实际能否显示，仍取决于 Canvas 的 `canvas.command.regionbar` 权限。
 > 控制台执行 `/tpsbar`（不带参数）只会收到用法提示。
 
 ---
 
-## 4. 构建
+## 4. 从源码构建
 
-需要 **JDK 25**（Canvas 26.3 的 API jar 是较新的 class 版本），以及服务器根目录下的
-`libraries\`（Canvas API 与全部依赖）和 `versions\canvas-*.jar`。
+使用 JDK 25，在项目根目录打开 Windows 命令提示符。示例中 `D:\Minecraft\Van` 是已启动过的 Canvas 服务端目录，需包含 `libraries` 和 `versions`。请将路径替换为自己的目录。
 
-双击 **`build.bat`** 即可：脚本会自动在 `..\..\libraries` 与 `..\..\versions` 下**递归查找最新**的
-`canvas-api-*.jar` 和 `canvas-*.jar`，不用手改路径。产物：
-
-```
-TpsBarAlias-1.0.2.jar
+```bat
+set "YINWU_SERVER_ROOT=D:\Minecraft"
+build.bat
 ```
 
----
+构建脚本读取 Canvas API 与服务端 JAR，生成使用 Java 25 字节码的 `TpsBarAlias-1.0.2.jar`。请使用与目标服务端匹配的依赖版本。
 
 ## 5. 安装
 
-1. 把 `TpsBarAlias-1.0.2.jar` 放进 `<服务器>\Van\plugins\`
-2. 重启 Van（Bukkit 插件只在启动时加载）
+1. 把 `TpsBarAlias-1.0.2.jar` 放进 `plugins\`
+2. 重启 Canvas（Bukkit 插件只在启动时加载）
 3. 进游戏敲 `/tpsbar`，应出现与 `/regionbar tps_bar` 相同的 TPS 条
 
 无需配置 —— 本插件**没有 `config.yml`**。
@@ -79,7 +78,7 @@ TpsBarAlias/
 ├─ README.md
 └─ src/
    ├─ plugin.yml                          # name/version/命令/权限/folia-supported
-   └─ org/yinwu/tpsbar/TpsBarPlugin.java  # 全部逻辑（59 行）
+   └─ org/yinwu/tpsbar/TpsBarPlugin.java  # 全部逻辑
 ```
 
 ---
